@@ -221,7 +221,7 @@ document.addEventListener('click', function (ev) {
 <img src="a/cover.jpg" alt="『책 공포증』 표지">
 <div>
 <p class="meta" id="bookTitle"><b>책 공포증</b><br>어느 독서광의 고백<br>세라 치하야 지음, 박다솜 옮김</p>
-<a class="btn" href="https://aladin.kr/p/Zh8B1" target="_blank" rel="noopener" id="buy" data-store="알라딘" data-book="책 공포증">책 보러 가기</a>
+<a class="btn" href="https://m.yes24.com/goods/detail/201344209" target="_blank" rel="noopener" id="buy" data-store="예스24" data-book="책 공포증">책 보러 가기</a>
 </div>
 </div>
 </div>
@@ -247,7 +247,7 @@ document.addEventListener('click', function (ev) {
 <section class="loading" id="loading" aria-live="polite" hidden>
 <p class="lt">진단 중…</p>
 <div class="lbar" aria-hidden="true"><i></i></div>
-<a href="https://aladin.kr/p/Zh8B1" target="_blank" rel="noopener" id="buyLoad" class="lcover"><img src="a/cover.jpg" alt="『책 공포증』 알라딘에서 보기"></a>
+<a href="https://m.yes24.com/goods/detail/201344209" target="_blank" rel="noopener" id="buyLoad" class="lcover"><img src="a/cover.jpg" alt="『책 공포증』 예스24에서 보기"></a>
 <p class="pitch">“내 인생을 이렇게 만든 건 책이었다.”</p>
 <p class="sub2">책 속으로 도망쳐본 이들을 위한<br>서늘하고도 아름다운 고백</p>
 <p class="rec"><span class="hl">김겨울, 하미나, 이윤 리 추천!</span><br>2026 퓰리처상 최종 후보작</p>
@@ -403,8 +403,8 @@ update();
   on('save','click',function(){var k=c();t('test_save',{checked:k,band:band(k)})});
   on('again','click',function(){t('test_again')});
   on('igLink','click',function(){t('test_ig_click')});   // 이벤트 안내의 @migan.press 클릭
-  on('buy','click',function(){var k=c();t('test_store_click',{store:'알라딘',place:'result',checked:k,band:band(k)})});
-  on('buyLoad','click',function(e){e.stopPropagation();var k=c();t('test_store_click',{store:'알라딘',place:'loading',checked:k,band:band(k)})});   // 진단 중 표지: 알라딘 열고 로딩은 그대로 진행
+  on('buy','click',function(){var k=c();t('test_store_click',{store:'예스24',place:'result',checked:k,band:band(k)})});
+  on('buyLoad','click',function(e){e.stopPropagation();var k=c();t('test_store_click',{store:'예스24',place:'loading',checked:k,band:band(k)})});   // 진단 중 표지: 예스24 열고 로딩은 그대로 진행
   // 미간 로고: 같은 창에서 바로 넘어가면 기록이 빠질 수 있어, 기록을 보낸 뒤(최대 0.4초) 이동
   on('toHome','click',function(e){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return t('test_to_home');
