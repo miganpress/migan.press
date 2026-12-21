@@ -98,6 +98,13 @@ def load(local_path=None):
     for row in tabs["사이트 정보"][1:]:
         # 내용은 B칸만 읽습니다. B칸을 비우고 다른 칸으로 옮기면 사이트에서 숨겨집니다
         if len(row) >= 2 and row[0].strip() in SITE_KEYS:
+            if row[0].strip() == "대표 링크":
+                # '대표 링크'는 행마다 하나: B칸 이름, C칸 주소(C칸이 비면 B칸의 '이름 | 주소'도 읽습니다)
+                url = row[2].strip() if len(row) >= 3 else ""
+                line = f"{row[1].strip()} | {url}" if url else row[1].strip()
+                if line:
+                    site["person_links"] = (site.get("person_links", "") + "\n" + line).strip()
+                continue
             site[SITE_KEYS[row[0].strip()]] = row[1].strip()
 
     books = []
