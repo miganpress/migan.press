@@ -877,6 +877,7 @@ def about_contact(site):
 PERSON_LINKS_TITLE = "인터뷰·기고 보기"   # 대표 링크 묶음을 펼치는 단추 글자
 # 시트 '대표 링크'가 비어 있을 때 쓰는 기본 링크
 DEFAULT_PERSON_LINKS = (
+    "팟캐스트 「탐독주의」 출연 (2026.12.14.) | https://www.youtube.com/watch?v=XGE1hK42msc\n"
     "「언니들이 보내는 행운」 채널예스 | https://m.ch.yes24.com/article/details/46310\n"
     "「2027년으로 보내는 행운의 편지」 『함께가는 여성』 | https://www.womenlink.or.kr/archives/?idx=85742291&bmode=view"
 )
