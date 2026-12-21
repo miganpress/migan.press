@@ -875,13 +875,6 @@ def about_contact(site):
 
 
 PERSON_LINKS_TITLE = "인터뷰·기고 보기"   # 대표 링크 묶음을 펼치는 단추 글자
-# 시트 '대표 링크'가 비어 있을 때 쓰는 기본 링크
-DEFAULT_PERSON_LINKS = (
-    "팟캐스트 「탐독주의」 출연 (2026.12.14.) | https://www.youtube.com/watch?v=XGE1hK42msc\n"
-    "「언니들이 보내는 행운」 채널예스 | https://m.ch.yes24.com/article/details/46310\n"
-    "「2027년으로 보내는 행운의 편지」 『함께가는 여성』 | https://www.womenlink.or.kr/archives/?idx=85742291&bmode=view"
-)
-
 
 def person_links_html(text):
     """대표 소개 아래 바깥 링크(인터뷰 등). 한 줄에 하나, '이름 | 주소' 또는 주소만."""
@@ -932,7 +925,7 @@ def page_about(site, works):
 {'<button type="button" class="works-toggle" aria-expanded="false" aria-controls="works" data-label="만든 책 보기">만든 책 보기</button>' if works else ''}</div>
 </section>
 {works_html}
-{f'<div class="person-links split"><div></div><div class="person-links__body"><button type="button" class="works-toggle" aria-expanded="false" aria-controls="person-links-list" data-label="{PERSON_LINKS_TITLE}">{PERSON_LINKS_TITLE}</button>{links}</div></div>' if (links := person_links_html(site.get('person_links') or DEFAULT_PERSON_LINKS)) else ''}"""
+{f'<div class="person-links split"><div></div><div class="person-links__body"><button type="button" class="works-toggle" aria-expanded="false" aria-controls="person-links-list" data-label="{PERSON_LINKS_TITLE}">{PERSON_LINKS_TITLE}</button>{links}</div></div>' if (links := person_links_html(site.get('person_links'))) else ''}"""
     body += """
 <script>
 (function () {
