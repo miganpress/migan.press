@@ -520,7 +520,80 @@ def footer_biz(site, lang):
     return f'<p class="biz-info">{"<br>".join(lines)}</p>' if lines else ""
 
 
-def layout(site, *, title, body, current="", description="", image="", path="/", lang="ko"):
+# 구조화 데이터(JSON-LD): 화면에는 보이지 않고, 검색엔진·AI가 책·출판사 정보를 정확히 읽도록 <head>에 넣습니다.
+PUBLISHER_LD = {"@type": "Organization", "name": "미간", "alternateName": "Migan Press", "url": SITE_URL + "/"}
+
+
+def json_ld(data):
+    if not data:
+        return ""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>\n'
+
+
+def ld_people(value):
+    return [{"@type": "Person", "name": n} for n in names(value)]
+
+
+def ld_date(value):
+    v = str(value or "").strip()
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})", v)
+    return f"{m.group(1)}-{int(m.group(2)):02d}" if m else (v if re.fullmatch(r"\d{4}", v) else "")
+
+
+def abs_url(u):
+    u = str(u or "").strip()
+    return u if re.match(r"https?://", u, re.I) else (SITE_URL + u if u.startswith("/") else "")
+
+
+def organization_ld(site):
+    org = {"@context": "https://schema.org", **PUBLISHER_LD,
+           "logo": SITE_URL + "/og/migan-og-ko.png"}
+    same = [social_url(site[k], pat) for k, pat in SOCIALS if site.get(k)]
+    if same:
+        org["sameAs"] = same
+    if site.get("email"):
+        org["email"] = str(site["email"]).strip()
+    return org
+
+
+def book_ld(book):
+    url = f"{SITE_URL}/books/{book['slug']}/"
+    d = {"@context": "https://schema.org", "@type": "Book", "@id": url + "#book", "url": url,
+         "name": book["title"].replace("/", " ").replace("  ", " ").strip(), "inLanguage": "ko", "publisher": PUBLISHER_LD}
+    if book.get("subtitle"):
+        d["alternativeHeadline"] = book["subtitle"]
+    if book.get("author"):
+        d["author"] = ld_people(book["author"])
+    if book.get("translator"):
+        d["translator"] = ld_people(book["translator"])
+    if book.get("isbn"):
+        d["isbn"] = re.sub(r"[^0-9Xx]", "", str(book["isbn"]))
+    if ld_date(book.get("pub_date")):
+        d["datePublished"] = ld_date(book.get("pub_date"))
+    if re.fullmatch(r"\d+", str(book.get("pages") or "").strip()):
+        d["numberOfPages"] = int(str(book["pages"]).strip())
+    if abs_url(book.get("cover")):
+        d["image"] = abs_url(book.get("cover"))
+    desc = plain(book.get("short") or book.get("tagline") or "")
+    if desc:
+        d["description"] = re.sub(r"\s+", " ", desc.replace("/", " ")).strip()
+    if book.get("original_title"):
+        work = {"@type": "Book", "name": book["original_title"]}
+        if book.get("original_author"):
+            work["author"] = [{"@type": "Person", "name": n} for n in names(book["original_author"])]
+        d["translationOfWork"] = work
+    stores = [str(book.get(k)).strip() for k in ("kyobo", "yes24", "aladin") if re.match(r"https?://", str(book.get(k) or "").strip(), re.I)]
+    if stores:
+        d["sameAs"] = stores
+    price = re.sub(r"[^0-9]", "", str(book.get("price") or ""))
+    if price and book.get("status") == "published":
+        d["offers"] = {"@type": "Offer", "price": int(price), "priceCurrency": "KRW",
+                       **({"url": stores[0]} if stores else {})}
+    return d
+
+
+def layout(site, *, title, body, current="", description="", image="", path="/", lang="ko", ld=None):
     body = kern_brackets(body)
     full_title = f"{title} | 미간" if title else "출판사 미간 | Migan Press"   # 검색 결과·링크 미리보기에 뜨는 제목
     if lang == "en":
@@ -571,7 +644,7 @@ def layout(site, *, title, body, current="", description="", image="", path="/",
 <meta property="og:locale" content="{'en_US' if lang == 'en' else 'ko_KR'}">
 {og_image}{head_extra}
 {alternates}
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+{json_ld(ld)}<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://use.typekit.net/vhg0lao.css">
@@ -662,7 +735,7 @@ def page_home(site, books):
 </div>
 </section>"""
     home_desc = " ".join(x for x in (site.get("about_heading", ""), plain(site.get("about_text", ""))) if x).strip()
-    return layout(site, title="", body=body, path="/", description=home_desc)
+    return layout(site, title="", body=body, path="/", description=home_desc, ld=organization_ld(site))
 
 
 def page_books(site, books):
@@ -848,7 +921,7 @@ def page_book(site, books, i):
     page_title = book["title"] + (f" | {names_ko(book['author'])} 지음" if book.get("author") else "")
     return layout(site, title=page_title, body=body, current="books",
                   description=plain(book.get("tagline") or book.get("short", "")), image=book.get("cover", ""),
-                  path=f"/books/{book['slug']}/")
+                  path=f"/books/{book['slug']}/", ld=book_ld(book))
 
 
 def work_card(w):
