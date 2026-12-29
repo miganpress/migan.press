@@ -537,8 +537,10 @@ def ld_people(value):
 
 def ld_date(value):
     v = str(value or "").strip()
-    m = re.fullmatch(r"(\d{4})-(\d{1,2})", v)
-    return f"{m.group(1)}-{int(m.group(2)):02d}" if m else (v if re.fullmatch(r"\d{4}", v) else "")
+    m = re.match(r"(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?", v)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}" + (f"-{int(m.group(3)):02d}" if m.group(3) else "")
+    return v if re.fullmatch(r"\d{4}", v) else ""
 
 
 def abs_url(u):
