@@ -1083,10 +1083,10 @@ def page_newsletter(site, posts):
         + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
         for p in posts)
     body = f"""<section class="nl-index">
-<h1>{e(nl_text(site, 'nl_title'))}</h1>
+{f'<h1>{e(nl_text(site, "nl_title"))}</h1>' if items else ''}
 {f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get('newsletter_intro') else ''}
 {f'<ul class="nl-list">{items}</ul>' if items else ''}
-{newsletter_subscribe(site)}
+{newsletter_subscribe(site, h1=not items)}
 </section>"""
     return layout(site, title=nl_text(site, "nl_title"), body=body, current="newsletter", path="/newsletter/",
                   description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이' 구독 신청")
@@ -1109,7 +1109,7 @@ def nl_text(site, key):
     return v or NL_TEXT[key]
 
 
-def newsletter_subscribe(site):
+def newsletter_subscribe(site, h1=False):
     """구독란. 시트 '사이트 정보'의 '미간사이 구독 폼 주소'가 있으면 이메일 입력칸, 없으면 스티비 구독 페이지 링크만."""
     page = site.get("newsletter_page") or "https://migan.stibee.com/"
     action = site.get("newsletter_form_action") or ""
@@ -1124,7 +1124,7 @@ def newsletter_subscribe(site):
 <button type="submit" class="nl-sub__submit">{t('nl_submit')}</button>
 </form>"""
     return f"""<section class="nl-sub" aria-labelledby="nl-sub-title">
-<h2 id="nl-sub-title">{t('nl_sub_title')}</h2>
+<{'h1' if h1 else 'h2'} id="nl-sub-title">{t('nl_sub_title')}</{'h1' if h1 else 'h2'}>
 {form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}<span aria-hidden="true"> ↗</span></a>
 </section>"""
 

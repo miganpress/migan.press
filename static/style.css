@@ -544,3 +544,6 @@ html { scroll-behavior: smooth; }
 .nl-sub__privacy summary { cursor: pointer; }
 .nl-sub__submit { align-self: flex-start; font: inherit; padding: 12px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 0; cursor: pointer; }
 .nl-sub .more { border-bottom: 1px solid currentColor; }
+.nl-sub h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; }
+.nl-lead + .nl-sub { margin-top: 48px; padding-top: 0; border-top: 0; }
+.nl-index > .nl-sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
