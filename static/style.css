@@ -573,7 +573,8 @@ html { scroll-behavior: smooth; }
 .nl-sub fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .nl-sub .stb_form_set_label { display: block; margin-bottom: 8px; }
 .nl-sub .stb_form_set_input { display: block; width: 100%; box-sizing: border-box; }
-.nl-sub .stb_form_policy label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; }
+.nl-sub .stb_form_policy label { display: block; line-height: 1.7; cursor: pointer; }
+.nl-sub .stb_form_policy label > * { vertical-align: middle; }
 .nl-sub .stb_form_policy input[type=checkbox] { margin: 0; accent-color: var(--ink); }
 .nl-sub .stb_form_modal.blind { display: none; }
 .nl-sub .stb_form_msg_error:empty, .nl-sub .stb_form_result:empty { display: none; }
@@ -584,6 +585,8 @@ html { scroll-behavior: smooth; }
   .nl-logo img { width: min(260px, 72%); margin-inline: auto; }
   .nl-index__left .nl-lead { text-align: center; font-size: 15px; line-height: 1.95; }
   .nl-index__left .nl-sub { width: 100%; }
-  .nl-index__left .nl-sub, .nl-sub #stb_subscribe { max-width: none; }
+  .nl-index__left .nl-sub { align-items: center; }
+  .nl-sub .stb_form_set_submit { justify-content: center; }   /* 휴대폰에서는 구독하기 버튼 가운데 */
+  .nl-index__left .nl-sub #stb_subscribe { max-width: 300px; }   /* 입력칸이 화면 끝까지 늘어나지 않게 */
 }
 }
