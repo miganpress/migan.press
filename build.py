@@ -42,7 +42,6 @@ SITE_KEYS = {
     "미간사이 구독 폼 주소": "newsletter_form_action",   # 스티비 구독 폼 제출 주소(비우면 입력칸 없이 링크만)
     "미간사이 메뉴 이름": "nl_menu",
     "미간사이 제목": "nl_title",
-    "미간사이 구독 제목": "nl_sub_title",
     "미간사이 구독 링크 문구": "nl_sub_link",
     "미간사이 이메일 칸 이름": "nl_email_label",
     "미간사이 동의 문구": "nl_agree",
@@ -1098,7 +1097,7 @@ def page_newsletter(site, posts):
 
 
 NL_TEXT = {   # 시트 '사이트 정보' 탭의 '미간사이 …' 행이 비어 있을 때 쓰는 문안
-    "nl_menu": "미간사이", "nl_title": "", "nl_sub_title": "뉴스레터 신청하기", "nl_sub_link": "구독 페이지에서 신청하기",
+    "nl_menu": "미간사이", "nl_title": "", "nl_sub_link": "구독 페이지에서 신청하기",
     "nl_email_label": "이메일 주소", "nl_agree": "(필수) 개인정보 수집 및 이용에 동의합니다.",
     "nl_privacy_title": "개인정보 수집 및 이용",
     "nl_privacy": "뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.",
@@ -1128,8 +1127,7 @@ def newsletter_subscribe(site, h1=False):
 <details class="nl-sub__privacy"><summary>{t('nl_privacy_title')}</summary><p>{t('nl_privacy')}</p></details>
 <button type="submit" class="nl-sub__submit">{t('nl_submit')}</button>
 </form>"""
-    return f"""<section class="nl-sub" aria-labelledby="nl-sub-title">
-<{'h1' if h1 else 'h2'} id="nl-sub-title">{t('nl_sub_title')}</{'h1' if h1 else 'h2'}>
+    return f"""<section class="nl-sub" aria-label="{t('nl_sub_link')}">
 {form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}<span aria-hidden="true"> ↗</span></a>
 </section>"""
 
