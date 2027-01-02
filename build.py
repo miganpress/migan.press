@@ -639,7 +639,7 @@ def layout(site, *, title, body, current="", description="", image="", path="/",
         nav_html = f"""<nav class="site-nav" aria-label="주 메뉴">
 {nav_link('/books/', '책', 'books')}
 {nav_link('/about/', '소개', 'about')}
-{nav_link('/newsletter/', '미간사이', 'newsletter') if NEWSLETTER_POSTS else ''}
+{nav_link('/newsletter/', '미간사이', 'newsletter')}
 <a class="lang" href="/en/" aria-label="English"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4" ry="9.25"/><path d="M2.75 12h18.5M4.2 7.2h15.6M4.2 16.8h15.6"/></svg><span class="lang__en" aria-hidden="true">ENG</span></a>
 </nav>"""
 
@@ -1071,12 +1071,12 @@ def page_newsletter(site, posts):
         for p in posts)
     body = f"""<section class="nl-index">
 <h1>미간사이</h1>
-<p class="nl-lead">{e(site.get('newsletter_intro') or '책과 책 사이, 미간이 보내는 편지')}</p>
-<ul class="nl-list">{items}</ul>
+{f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get('newsletter_intro') else ''}
+{f'<ul class="nl-list">{items}</ul>' if items else ''}
 {newsletter_subscribe(site)}
 </section>"""
     return layout(site, title="미간사이", body=body, current="newsletter", path="/newsletter/",
-                  description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이'의 지난 글")
+                  description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이' 구독 신청")
 
 
 def newsletter_subscribe(site):
@@ -1275,8 +1275,8 @@ def main():
     for i, book in enumerate(books):
         write(DIST / "books" / book["slug"] / "index.html", page_book(site, books, i))
     write(DIST / "about" / "index.html", page_about(site, works))
+    write(DIST / "newsletter" / "index.html", page_newsletter(site, NEWSLETTER_POSTS))
     if NEWSLETTER_POSTS:
-        write(DIST / "newsletter" / "index.html", page_newsletter(site, NEWSLETTER_POSTS))
         for i, post in enumerate(NEWSLETTER_POSTS):
             if post["slug"]:
                 newer = NEWSLETTER_POSTS[i - 1] if i > 0 else None
@@ -1288,8 +1288,9 @@ def main():
         write(DIST / "q" / f"{slug}.html", page_qr(slug, dest))
     # 검색엔진용: 페이지 목록과 안내 파일
     pages = ["/", "/books/", "/about/", "/en/"] + [f"/books/{b['slug']}/" for b in books]
+    pages.append("/newsletter/")
     if NEWSLETTER_POSTS:
-        pages += ["/newsletter/"] + [f"/newsletter/{p['slug']}/" for p in NEWSLETTER_POSTS if p["slug"]]
+        pages += [f"/newsletter/{p['slug']}/" for p in NEWSLETTER_POSTS if p["slug"]]
     urls = "".join(f"<url><loc>{SITE_URL}{p}</loc></url>" for p in pages)
     write(DIST / "sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     if BASE_PATH:
