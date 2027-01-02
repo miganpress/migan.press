@@ -566,3 +566,4 @@ html { scroll-behavior: smooth; }
 .nl-sub .stb_form_msg_error, .nl-sub .stb_form_result { color: var(--red); font-size: 14px; }
 .nl-sub .stb_form_result.stb_success, .nl-sub .stb_form_result[data-state="success"] { color: var(--ink); }
 .nl-sub .stb_form_modal_text { color: #000; }
+.nl-sub .stb_form_set_submit { display: flex; justify-content: flex-end; border: 0; padding: 0; margin: 0; }   /* 구독하기 버튼은 오른쪽 */
