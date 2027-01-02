@@ -40,6 +40,19 @@ SITE_KEYS = {
     "대표 소개": "person_bio",
     "미간사이 구독 페이지": "newsletter_page",   # 스티비 구독 페이지 주소
     "미간사이 구독 폼 주소": "newsletter_form_action",   # 스티비 구독 폼 제출 주소(비우면 입력칸 없이 링크만)
+    "미간사이 메뉴 이름": "nl_menu",
+    "미간사이 제목": "nl_title",
+    "미간사이 구독 제목": "nl_sub_title",
+    "미간사이 구독 링크 문구": "nl_sub_link",
+    "미간사이 이메일 칸 이름": "nl_email_label",
+    "미간사이 동의 문구": "nl_agree",
+    "미간사이 개인정보 안내 제목": "nl_privacy_title",
+    "미간사이 개인정보 안내": "nl_privacy",
+    "미간사이 신청 버튼": "nl_submit",
+    "미간사이 더 최근 레터": "nl_newer",
+    "미간사이 이전 레터": "nl_older",
+    "미간사이 목록으로": "nl_to_list",
+    "미간사이 스티비에서 보기": "nl_origin",
     "미간사이 소개": "newsletter_intro",   # 뉴스레터 목록 페이지 맨 위 한 줄
     "대표 링크": "person_links",     # 한 줄에 하나: 이름 | 주소
     "이메일": "email",
@@ -639,7 +652,7 @@ def layout(site, *, title, body, current="", description="", image="", path="/",
         nav_html = f"""<nav class="site-nav" aria-label="주 메뉴">
 {nav_link('/books/', '책', 'books')}
 {nav_link('/about/', '소개', 'about')}
-{nav_link('/newsletter/', '미간사이', 'newsletter')}
+{nav_link('/newsletter/', e(nl_text(site, 'nl_menu')), 'newsletter')}
 <a class="lang" href="/en/" aria-label="English"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4" ry="9.25"/><path d="M2.75 12h18.5M4.2 7.2h15.6M4.2 16.8h15.6"/></svg><span class="lang__en" aria-hidden="true">ENG</span></a>
 </nav>"""
 
@@ -1070,50 +1083,68 @@ def page_newsletter(site, posts):
         + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
         for p in posts)
     body = f"""<section class="nl-index">
-<h1>미간사이</h1>
+<h1>{e(nl_text(site, 'nl_title'))}</h1>
 {f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get('newsletter_intro') else ''}
 {f'<ul class="nl-list">{items}</ul>' if items else ''}
 {newsletter_subscribe(site)}
 </section>"""
-    return layout(site, title="미간사이", body=body, current="newsletter", path="/newsletter/",
+    return layout(site, title=nl_text(site, "nl_title"), body=body, current="newsletter", path="/newsletter/",
                   description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이' 구독 신청")
+
+
+NL_TEXT = {   # 시트 '사이트 정보' 탭의 '미간사이 …' 행이 비어 있을 때 쓰는 문안
+    "nl_menu": "미간사이", "nl_title": "", "nl_sub_title": "뉴스레터 신청하기", "nl_sub_link": "구독 페이지에서 신청하기",
+    "nl_email_label": "이메일 주소", "nl_agree": "(필수) 개인정보 수집 및 이용에 동의합니다.",
+    "nl_privacy_title": "개인정보 수집 및 이용",
+    "nl_privacy": "뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.",
+    "nl_submit": "신청하기 →", "nl_newer": "← 더 최근 레터", "nl_older": "이전 레터 →", "nl_to_list": "목록으로", "nl_origin": "스티비에서 보기",
+}
+
+
+def nl_text(site, key):
+    """뉴스레터 페이지 문안: 시트 값이 있으면 그것, 없으면 기본 문안. 제목은 메뉴 이름과 같아요."""
+    v = (site.get(key) or "").strip()
+    if not v and key == "nl_title":
+        v = (site.get("nl_menu") or "").strip() or NL_TEXT["nl_menu"]
+    return v or NL_TEXT[key]
 
 
 def newsletter_subscribe(site):
     """구독란. 시트 '사이트 정보'의 '미간사이 구독 폼 주소'가 있으면 이메일 입력칸, 없으면 스티비 구독 페이지 링크만."""
     page = site.get("newsletter_page") or "https://migan.stibee.com/"
     action = site.get("newsletter_form_action") or ""
+    t = lambda k: e(nl_text(site, k))
     form = ""
     if action:
         form = f"""<form class="nl-sub__form" action="{e(action)}" method="post" target="_blank">
-<label for="nl-email">이메일 주소<span aria-hidden="true">*</span></label>
+<label for="nl-email">{t('nl_email_label')}<span aria-hidden="true">*</span></label>
 <input id="nl-email" name="email" type="email" required autocomplete="email">
-<label class="nl-sub__agree"><input type="checkbox" required> (필수) 개인정보 수집 및 이용에 동의합니다.</label>
-<details class="nl-sub__privacy"><summary>개인정보 수집 및 이용</summary><p>뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.</p></details>
-<button type="submit" class="nl-sub__submit">신청하기 →</button>
+<label class="nl-sub__agree"><input type="checkbox" required> {t('nl_agree')}</label>
+<details class="nl-sub__privacy"><summary>{t('nl_privacy_title')}</summary><p>{t('nl_privacy')}</p></details>
+<button type="submit" class="nl-sub__submit">{t('nl_submit')}</button>
 </form>"""
     return f"""<section class="nl-sub" aria-labelledby="nl-sub-title">
-<h2 id="nl-sub-title">뉴스레터 신청하기</h2>
-{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">구독 페이지에서 신청하기<span aria-hidden="true"> ↗</span></a>
+<h2 id="nl-sub-title">{t('nl_sub_title')}</h2>
+{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}<span aria-hidden="true"> ↗</span></a>
 </section>"""
 
 
 def page_newsletter_post(site, post, newer=None, older=None):
-    stibee = (f'<p class="nl-origin"><a href="{e(post["stibee"])}" target="_blank" rel="noopener">스티비에서 보기<span aria-hidden="true"> ↗</span></a></p>'
+    stibee = (f'<p class="nl-origin"><a href="{e(post["stibee"])}" target="_blank" rel="noopener">{e(nl_text(site, "nl_origin"))}<span aria-hidden="true"> ↗</span></a></p>'
               if post["stibee"] else "")
     def step(p, text):
         return f'<a href="/newsletter/{e(p["slug"])}/">{text}</a>' if p and p["slug"] else "<span></span>"
-    pager = f'<nav class="nl-pager" aria-label="다른 레터">{step(newer, "← 더 최근 레터")}{step(older, "이전 레터 →")}</nav>'
+    pager = f'<nav class="nl-pager" aria-label="다른 레터">{step(newer, e(nl_text(site, "nl_newer")))}{step(older, e(nl_text(site, "nl_older")))}</nav>'
     body = f"""<article class="nl-post" data-post="{e(post['slug'])}">
 <header class="nl-post__head">
-<p class="nl-post__kicker"><a href="/newsletter/">← 미간사이</a></p>
+<p class="nl-post__kicker"><a href="/newsletter/">← {e(nl_text(site, "nl_title"))}</a></p>
 <h1>{e(post['title'])}</h1>
 <p class="nl-post__meta">발송일 <time>{e(_nl_date(post['date']))}</time></p>
 </header>
 <div class="nl-post__body">
 {post['html']}
 </div>
-<footer class="nl-post__foot">{stibee}{pager}<a class="more" href="/newsletter/">목록으로</a></footer>
+<footer class="nl-post__foot">{stibee}{pager}<a class="more" href="/newsletter/">{e(nl_text(site, "nl_to_list"))}</a></footer>
 {newsletter_subscribe(site)}
 </article>"""
     return layout(site, title=post["title"], body=body, current="newsletter", path=f"/newsletter/{post['slug']}/",
