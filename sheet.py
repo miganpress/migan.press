@@ -137,3 +137,13 @@ def serial_to_month(value):
         d = date(1899, 12, 30) + timedelta(days=int(float(value)))
         return f"{d.year}-{d.month:02d}"
     return value
+
+
+def serial_to_date(value):
+    """시트가 날짜로 바꾼 값(일련번호)이나 '2027.1.5.'·'2027-01-05'를 'YYYY-MM-DD'로 맞춥니다."""
+    value = (value or "").strip()
+    if re.fullmatch(r"\d{5}(\.\d+)?", value):
+        d = date(1899, 12, 30) + timedelta(days=int(float(value)))
+        return f"{d.year}-{d.month:02d}-{d.day:02d}"
+    m = re.match(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", value)
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else value
