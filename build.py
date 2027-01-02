@@ -1097,7 +1097,7 @@ def page_newsletter(site, posts):
 
 
 NL_TEXT = {   # 시트 '사이트 정보' 탭의 '미간사이 …' 행이 비어 있을 때 쓰는 문안
-    "nl_menu": "미간사이", "nl_title": "", "nl_sub_link": "구독 페이지에서 신청하기",
+    "nl_menu": "미간사이", "nl_title": "", "nl_sub_link": "구독하기",
     "nl_email_label": "이메일 주소", "nl_agree": "(필수) 개인정보 수집 및 이용에 동의합니다.",
     "nl_privacy_title": "개인정보 수집 및 이용",
     "nl_privacy": "뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.",
@@ -1128,7 +1128,7 @@ def newsletter_subscribe(site, h1=False):
 <button type="submit" class="nl-sub__submit">{t('nl_submit')}</button>
 </form>"""
     return f"""<section class="nl-sub" aria-label="{t('nl_sub_link')}">
-{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}<span aria-hidden="true"> ↗</span></a>
+{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}</a>
 </section>"""
 
 
