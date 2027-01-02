@@ -959,7 +959,8 @@ def about_contact(site):
 
 
 # 시트 '사이트 정보' 탭의 링크 행 이름 → 사이트 항목. 인터뷰·기고로 나뉘고, 옛 '대표 링크'는 구분 없이 맨 위에 나옵니다
-LINK_ROWS = {"대표 링크": "person_links", "인터뷰 링크": "links_interview", "기고 링크": "links_essay"}
+LINK_ROWS = {"대표 링크": "person_links", "인터뷰": "links_interview", "기고": "links_essay",
+             "인터뷰 링크": "links_interview", "기고 링크": "links_essay"}   # 뒤 둘은 예전 이름
 PERSON_LINKS_TITLE = "인터뷰·기고 보기"   # 대표 링크 묶음을 펼치는 단추 글자
 
 def _link_items(text):
