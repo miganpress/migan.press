@@ -532,3 +532,15 @@ html { scroll-behavior: smooth; }
 .nl-post__foot { margin-top: 72px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font-size: 15px; }
 .nl-origin { margin: 0; }
 .nl-origin a { border-bottom: 1px solid currentColor; }
+.nl-post__meta { margin: 14px 0 0; font-size: 14px; }
+.nl-pager { display: flex; justify-content: space-between; gap: 16px; width: 100%; font-size: 15px; }
+.nl-pager a { border-bottom: 1px solid currentColor; }
+.nl-sub { margin-top: 96px; padding-top: 40px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.nl-sub h2 { margin: 0; font-size: 20px; }
+.nl-sub__form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 26em; font-size: 15px; }
+.nl-sub__form input[type=email] { font: inherit; padding: 12px 14px; border: 1px solid var(--ink); background: transparent; border-radius: 0; }
+.nl-sub__agree { display: flex; gap: 8px; align-items: flex-start; }
+.nl-sub__privacy { font-size: 13px; line-height: 1.7; }
+.nl-sub__privacy summary { cursor: pointer; }
+.nl-sub__submit { align-self: flex-start; font: inherit; padding: 12px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 0; cursor: pointer; }
+.nl-sub .more { border-bottom: 1px solid currentColor; }

@@ -38,6 +38,8 @@ SITE_KEYS = {
     "영문 푸터 사업자 정보": "footer_en",
     "대표 이름": "person_name",
     "대표 소개": "person_bio",
+    "미간사이 구독 페이지": "newsletter_page",   # 스티비 구독 페이지 주소
+    "미간사이 구독 폼 주소": "newsletter_form_action",   # 스티비 구독 폼 제출 주소(비우면 입력칸 없이 링크만)
     "미간사이 소개": "newsletter_intro",   # 뉴스레터 목록 페이지 맨 위 한 줄
     "대표 링크": "person_links",     # 한 줄에 하나: 이름 | 주소
     "이메일": "email",
@@ -1071,23 +1073,48 @@ def page_newsletter(site, posts):
 <h1>미간사이</h1>
 <p class="nl-lead">{e(site.get('newsletter_intro') or '책과 책 사이, 미간이 보내는 편지')}</p>
 <ul class="nl-list">{items}</ul>
+{newsletter_subscribe(site)}
 </section>"""
     return layout(site, title="미간사이", body=body, current="newsletter", path="/newsletter/",
                   description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이'의 지난 글")
 
 
-def page_newsletter_post(site, post):
+def newsletter_subscribe(site):
+    """구독란. 시트 '사이트 정보'의 '미간사이 구독 폼 주소'가 있으면 이메일 입력칸, 없으면 스티비 구독 페이지 링크만."""
+    page = site.get("newsletter_page") or "https://migan.stibee.com/"
+    action = site.get("newsletter_form_action") or ""
+    form = ""
+    if action:
+        form = f"""<form class="nl-sub__form" action="{e(action)}" method="post" target="_blank">
+<label for="nl-email">이메일 주소<span aria-hidden="true">*</span></label>
+<input id="nl-email" name="email" type="email" required autocomplete="email">
+<label class="nl-sub__agree"><input type="checkbox" required> (필수) 개인정보 수집 및 이용에 동의합니다.</label>
+<details class="nl-sub__privacy"><summary>개인정보 수집 및 이용</summary><p>뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.</p></details>
+<button type="submit" class="nl-sub__submit">신청하기 →</button>
+</form>"""
+    return f"""<section class="nl-sub" aria-labelledby="nl-sub-title">
+<h2 id="nl-sub-title">뉴스레터 신청하기</h2>
+{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">구독 페이지에서 신청하기<span aria-hidden="true"> ↗</span></a>
+</section>"""
+
+
+def page_newsletter_post(site, post, newer=None, older=None):
     stibee = (f'<p class="nl-origin"><a href="{e(post["stibee"])}" target="_blank" rel="noopener">스티비에서 보기<span aria-hidden="true"> ↗</span></a></p>'
               if post["stibee"] else "")
+    def step(p, text):
+        return f'<a href="/newsletter/{e(p["slug"])}/">{text}</a>' if p and p["slug"] else "<span></span>"
+    pager = f'<nav class="nl-pager" aria-label="다른 레터">{step(newer, "← 더 최근 레터")}{step(older, "이전 레터 →")}</nav>'
     body = f"""<article class="nl-post" data-post="{e(post['slug'])}">
 <header class="nl-post__head">
-<p class="nl-post__kicker"><a href="/newsletter/">미간사이</a> · <time>{e(_nl_date(post['date']))}</time></p>
+<p class="nl-post__kicker"><a href="/newsletter/">← 미간사이</a></p>
 <h1>{e(post['title'])}</h1>
+<p class="nl-post__meta">발송일 <time>{e(_nl_date(post['date']))}</time></p>
 </header>
 <div class="nl-post__body">
 {post['html']}
 </div>
-<footer class="nl-post__foot">{stibee}<a class="more" href="/newsletter/">다른 글 보기</a></footer>
+<footer class="nl-post__foot">{stibee}{pager}<a class="more" href="/newsletter/">목록으로</a></footer>
+{newsletter_subscribe(site)}
 </article>"""
     return layout(site, title=post["title"], body=body, current="newsletter", path=f"/newsletter/{post['slug']}/",
                   description=post["summary"], image=post["image"])
@@ -1250,8 +1277,11 @@ def main():
     write(DIST / "about" / "index.html", page_about(site, works))
     if NEWSLETTER_POSTS:
         write(DIST / "newsletter" / "index.html", page_newsletter(site, NEWSLETTER_POSTS))
-        for post in (x for x in NEWSLETTER_POSTS if x["slug"]):
-            write(DIST / "newsletter" / post["slug"] / "index.html", page_newsletter_post(site, post))
+        for i, post in enumerate(NEWSLETTER_POSTS):
+            if post["slug"]:
+                newer = NEWSLETTER_POSTS[i - 1] if i > 0 else None
+                older = NEWSLETTER_POSTS[i + 1] if i + 1 < len(NEWSLETTER_POSTS) else None
+                write(DIST / "newsletter" / post["slug"] / "index.html", page_newsletter_post(site, post, newer, older))
     write(DIST / "en" / "index.html", page_en(site, books))
     write(DIST / "404.html", page_404(site))
     for slug, (_, dest) in qr.items():
