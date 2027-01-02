@@ -97,14 +97,15 @@ def load(local_path=None):
     site = {}
     for row in tabs["사이트 정보"][1:]:
         # 내용은 B칸만 읽습니다. B칸을 비우고 다른 칸으로 옮기면 사이트에서 숨겨집니다
+        if len(row) >= 2 and row[0].strip() in LINK_ROWS:
+            # 링크 행은 행마다 하나: B칸 이름, C칸 주소(C칸이 비면 B칸의 '이름 | 주소'도 읽습니다)
+            url = row[2].strip() if len(row) >= 3 else ""
+            line = f"{row[1].strip()} | {url}" if url else row[1].strip()
+            if line:
+                key = LINK_ROWS[row[0].strip()]
+                site[key] = (site.get(key, "") + "\n" + line).strip()
+            continue
         if len(row) >= 2 and row[0].strip() in SITE_KEYS:
-            if row[0].strip() == "대표 링크":
-                # '대표 링크'는 행마다 하나: B칸 이름, C칸 주소(C칸이 비면 B칸의 '이름 | 주소'도 읽습니다)
-                url = row[2].strip() if len(row) >= 3 else ""
-                line = f"{row[1].strip()} | {url}" if url else row[1].strip()
-                if line:
-                    site["person_links"] = (site.get("person_links", "") + "\n" + line).strip()
-                continue
             site[SITE_KEYS[row[0].strip()]] = row[1].strip()
 
     books = []
@@ -957,10 +958,11 @@ def about_contact(site):
     return contact_table(rows + social_rows(site, "ko"))
 
 
+# 시트 '사이트 정보' 탭의 링크 행 이름 → 사이트 항목. 인터뷰·기고로 나뉘고, 옛 '대표 링크'는 구분 없이 맨 위에 나옵니다
+LINK_ROWS = {"대표 링크": "person_links", "인터뷰 링크": "links_interview", "기고 링크": "links_essay"}
 PERSON_LINKS_TITLE = "인터뷰·기고 보기"   # 대표 링크 묶음을 펼치는 단추 글자
 
-def person_links_html(text):
-    """대표 소개 아래 바깥 링크(인터뷰 등). 한 줄에 하나, '이름 | 주소' 또는 주소만."""
+def _link_items(text):
     items = []
     for line in str(text or "").splitlines():
         line = line.strip()
@@ -970,7 +972,21 @@ def person_links_html(text):
         label, url = label.strip() or url.strip(), url.strip()
         if url.startswith("http"):
             items.append(f'<li><a href="{e(url)}" target="_blank" rel="noopener">{e(label)}<span aria-hidden="true"> ↗</span></a></li>')
-    return f'<ul class="person__links" id="person-links-list" hidden>{"".join(items)}</ul>' if items else ""
+    return items
+
+
+def person_links_html(site):
+    """대표 소개 아래 바깥 링크. 시트 '인터뷰 링크'·'기고 링크' 행(이름·주소)을 두 란으로 보여 줍니다.
+    옛 '대표 링크' 행은 구분 없이 맨 위에 나옵니다."""
+    parts = []
+    loose = _link_items(site.get("person_links"))
+    if loose:
+        parts.append(f'<ul class="person__links-list">{"".join(loose)}</ul>')
+    for key, head in (("links_interview", "인터뷰"), ("links_essay", "기고")):
+        items = _link_items(site.get(key))
+        if items:
+            parts.append(f'<div class="person__links-group"><p class="person__links-head">{head}</p><ul class="person__links-list">{"".join(items)}</ul></div>')
+    return f'<div class="person__links" id="person-links-list" hidden>{"".join(parts)}</div>' if parts else ""
 
 
 def page_about(site, works):
@@ -1008,7 +1024,7 @@ def page_about(site, works):
 {'<button type="button" class="works-toggle" aria-expanded="false" aria-controls="works" data-label="만든 책 보기">만든 책 보기</button>' if works else ''}</div>
 </section>
 {works_html}
-{f'<div class="person-links split"><div></div><div class="person-links__body"><button type="button" class="works-toggle" aria-expanded="false" aria-controls="person-links-list" data-label="{PERSON_LINKS_TITLE}">{PERSON_LINKS_TITLE}</button>{links}</div></div>' if (links := person_links_html(site.get('person_links'))) else ''}"""
+{f'<div class="person-links split"><div></div><div class="person-links__body"><button type="button" class="works-toggle" aria-expanded="false" aria-controls="person-links-list" data-label="{PERSON_LINKS_TITLE}">{PERSON_LINKS_TITLE}</button>{links}</div></div>' if (links := person_links_html(site)) else ''}"""
     body += """
 <script>
 (function () {

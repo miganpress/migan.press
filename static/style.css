@@ -410,6 +410,10 @@ html { scroll-behavior: smooth; }
   .person-links > :first-child { display: none; }
   .person-links > * { grid-column: 1 !important; }
 }
+.person__links { gap: 20px; }
+.person__links-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.person__links-group { display: flex; flex-direction: column; gap: 8px; }
+.person__links-head { margin: 0; font-size: 12px; opacity: .6; }
 .person__links a { border-bottom: 1px solid currentColor; }
 
 /* 푸터 로고 띠 (partials/footer_band.html): 미간 빨강 띠에 흰 로고가 흘러가고, 가끔 깜빡이거나 윙크합니다.
