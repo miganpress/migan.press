@@ -1081,7 +1081,7 @@ def page_newsletter(site, posts):
         f'<span class="nl-title">{e(p["title"])}</span>'
         + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
         for p in posts)
-    intro = f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get("newsletter_intro") else ""
+    intro = ('<p class="nl-lead">' + "".join(f'<span class="ln">{e(l.strip())}</span>' for l in site["newsletter_intro"].split("\n") if l.strip()) + "</p>") if site.get("newsletter_intro") else ""   # 시트에서 줄을 나눈 대로 보여 줍니다
     body = f"""<section class="nl-index split">
 <div class="nl-index__left">
 <h1 class="nl-logo"><img src="/newsletter/migansai-horizontal-red.svg" alt="{e(nl_text(site, "nl_title"))}" width="360" height="49"></h1>

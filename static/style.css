@@ -551,7 +551,8 @@ html { scroll-behavior: smooth; }
 /* 미간사이 첫 화면: 왼쪽 소개·구독, 오른쪽 글 아카이브 (소개 페이지와 같은 좌우 나눔) */
 .nl-index { padding-top: clamp(24px, 5vw, 64px); padding-bottom: var(--section-gap); align-items: start; }
 .nl-index__left { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 32px; }
-.nl-index__left .nl-lead { margin: 0; max-width: 24em; line-height: 1.8; word-break: keep-all; }
+.nl-index__left .nl-lead { margin: 0; line-height: 1.8; word-break: keep-all; }
+.nl-lead .ln { display: block; text-wrap: balance; }   /* 시트에서 나눈 줄마다 길이를 고르게 */
 .nl-index__left .nl-sub { margin: 0; padding: 0; border: 0; align-items: flex-end; }
 .nl-index__left .nl-sub__form { text-align: left; }
 .nl-index__right { max-width: 30em; }
