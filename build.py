@@ -19,6 +19,7 @@ import urllib.request
 from html import escape
 from pathlib import Path
 
+from newsletter import load_posts
 from sheet import fetch_xlsx, read_workbook, records, serial_to_month
 
 ROOT = Path(__file__).parent
@@ -37,6 +38,7 @@ SITE_KEYS = {
     "영문 푸터 사업자 정보": "footer_en",
     "대표 이름": "person_name",
     "대표 소개": "person_bio",
+    "미간사이 소개": "newsletter_intro",   # 뉴스레터 목록 페이지 맨 위 한 줄
     "대표 링크": "person_links",     # 한 줄에 하나: 이름 | 주소
     "이메일": "email",
     "찾아오시는 길": "visit",
@@ -629,6 +631,7 @@ def layout(site, *, title, body, current="", description="", image="", path="/",
         nav_html = f"""<nav class="site-nav" aria-label="주 메뉴">
 {nav_link('/books/', '책', 'books')}
 {nav_link('/about/', '소개', 'about')}
+{nav_link('/newsletter/', '미간사이', 'newsletter') if NEWSLETTER_POSTS else ''}
 <a class="lang" href="/en/" aria-label="English"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4" ry="9.25"/><path d="M2.75 12h18.5M4.2 7.2h15.6M4.2 16.8h15.6"/></svg><span class="lang__en" aria-hidden="true">ENG</span></a>
 </nav>"""
 
@@ -961,6 +964,7 @@ def about_contact(site):
 # 시트 '사이트 정보' 탭의 링크 행 이름 → 사이트 항목. 인터뷰·기고로 나뉘고, 옛 '대표 링크'는 구분 없이 맨 위에 나옵니다
 LINK_ROWS = {"대표 링크": "person_links", "인터뷰": "links_interview", "기고": "links_essay",
              "인터뷰 링크": "links_interview", "기고 링크": "links_essay"}   # 뒤 둘은 예전 이름
+NEWSLETTER_POSTS = []   # 게재된 '미간사이' 글. 하나도 없으면 메뉴와 페이지를 만들지 않습니다
 PERSON_LINKS_TITLE = "인터뷰·기고 보기"   # 대표 링크 묶음을 펼치는 단추 글자
 
 def _link_items(text):
@@ -1043,6 +1047,43 @@ def page_about(site, works):
 })();
 </script>"""
     return layout(site, title="소개", body=body, current="about", path="/about/")
+
+
+def _nl_date(d):
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", d or "")
+    return f"{m.group(1)}.{int(m.group(2))}.{int(m.group(3))}." if m else (d or "")
+
+
+def page_newsletter(site, posts):
+    items = "".join(
+        f'<li class="nl-item"><a href="/newsletter/{e(p["slug"])}/"><time class="nl-date">{e(_nl_date(p["date"]))}</time>'
+        f'<span class="nl-title">{e(p["title"])}</span>'
+        + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
+        for p in posts)
+    body = f"""<section class="nl-index">
+<h1>미간사이</h1>
+<p class="nl-lead">{e(site.get('newsletter_intro') or '책과 책 사이, 미간이 보내는 편지')}</p>
+<ul class="nl-list">{items}</ul>
+</section>"""
+    return layout(site, title="미간사이", body=body, current="newsletter", path="/newsletter/",
+                  description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이'의 지난 글")
+
+
+def page_newsletter_post(site, post):
+    stibee = (f'<p class="nl-origin"><a href="{e(post["stibee"])}" target="_blank" rel="noopener">스티비에서 보기<span aria-hidden="true"> ↗</span></a></p>'
+              if post["stibee"] else "")
+    body = f"""<article class="nl-post" data-post="{e(post['slug'])}">
+<header class="nl-post__head">
+<p class="nl-post__kicker"><a href="/newsletter/">미간사이</a> · <time>{e(_nl_date(post['date']))}</time></p>
+<h1>{e(post['title'])}</h1>
+</header>
+<div class="nl-post__body">
+{post['html']}
+</div>
+<footer class="nl-post__foot">{stibee}<a class="more" href="/newsletter/">다른 글 보기</a></footer>
+</article>"""
+    return layout(site, title=post["title"], body=body, current="newsletter", path=f"/newsletter/{post['slug']}/",
+                  description=post["summary"], image=post["image"])
 
 
 def page_404(site):
@@ -1180,6 +1221,7 @@ def page_qr(slug, dest):
 def main():
     local = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "--local" else None
     site, books, works, qr_rows = load(local)
+    NEWSLETTER_POSTS[:] = load_posts()
     qr = load_qr(qr_rows)
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -1199,12 +1241,18 @@ def main():
     for i, book in enumerate(books):
         write(DIST / "books" / book["slug"] / "index.html", page_book(site, books, i))
     write(DIST / "about" / "index.html", page_about(site, works))
+    if NEWSLETTER_POSTS:
+        write(DIST / "newsletter" / "index.html", page_newsletter(site, NEWSLETTER_POSTS))
+        for post in NEWSLETTER_POSTS:
+            write(DIST / "newsletter" / post["slug"] / "index.html", page_newsletter_post(site, post))
     write(DIST / "en" / "index.html", page_en(site, books))
     write(DIST / "404.html", page_404(site))
     for slug, (_, dest) in qr.items():
         write(DIST / "q" / f"{slug}.html", page_qr(slug, dest))
     # 검색엔진용: 페이지 목록과 안내 파일
     pages = ["/", "/books/", "/about/", "/en/"] + [f"/books/{b['slug']}/" for b in books]
+    if NEWSLETTER_POSTS:
+        pages += ["/newsletter/"] + [f"/newsletter/{p['slug']}/" for p in NEWSLETTER_POSTS]
     urls = "".join(f"<url><loc>{SITE_URL}{p}</loc></url>" for p in pages)
     write(DIST / "sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     if BASE_PATH:

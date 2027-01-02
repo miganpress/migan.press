@@ -495,3 +495,40 @@ html { scroll-behavior: smooth; }
 .buy-m { display: none; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .buy-m a { padding-bottom: 1px; border-bottom: 1px solid currentColor; }
 .buy-m a span { font-size: .8em; margin-left: 2px; }
+
+/* ---------- 미간사이(뉴스레터) ---------- */
+.nl-index, .nl-post { max-width: 40em; margin: 0 auto; padding-block: 64px var(--section-gap); }
+.nl-index h1, .nl-post h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; word-break: keep-all; }
+.nl-lead { margin: 16px 0 0; }
+.nl-list { list-style: none; margin: 56px 0 0; padding: 0; display: flex; flex-direction: column; }
+.nl-item a { display: grid; gap: 6px; padding: 24px 0; border-top: 1px solid var(--hair); }
+.nl-item:last-child a { border-bottom: 1px solid var(--hair); }
+.nl-date { font-family: var(--caps); font-size: 14px; }
+.nl-title { font-size: 20px; font-weight: 700; word-break: keep-all; }
+.nl-summary { font-size: 15px; word-break: keep-all; }
+.nl-item a:hover .nl-title { text-decoration: underline; text-underline-offset: 4px; }
+.nl-post__kicker { margin: 0 0 20px; font-size: 14px; }
+.nl-post__kicker a { border-bottom: 1px solid currentColor; }
+.nl-post__body { margin-top: 48px; font-size: 17px; line-height: 1.9; word-break: keep-all; overflow-wrap: break-word; }
+.nl-post__body > * { margin: 0 0 1.4em; }
+.nl-post__body h2, .nl-post__body h3, .nl-post__body h4 { margin: 2.2em 0 .8em; line-height: 1.4; }
+.nl-post__body h2 { font-size: 1.35em; }
+.nl-post__body h3 { font-size: 1.15em; }
+.nl-post__body a { border-bottom: 1px solid currentColor; }
+.nl-post__body blockquote { margin-inline: 0; padding-left: 1.2em; border-left: 3px solid var(--ink); }
+.nl-post__body blockquote > :last-child { margin-bottom: 0; }
+.nl-post__body hr { border: 0; border-top: 1px solid var(--hair); margin-block: 2.4em; }
+.nl-post__body figure { margin-inline: 0; }
+.nl-post__body img { display: block; max-width: 100%; height: auto; }
+.nl-post__body figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+.nl-post__body code { font-size: .92em; background: rgba(0,0,0,.06); padding: .1em .35em; }
+.nl-post__body ul, .nl-post__body ol { padding-left: 1.4em; }
+.fnref { font-size: .7em; line-height: 0; }
+.fnref a { border: 0 !important; padding: 0 .15em; }
+.footnotes { margin-top: 3em; padding-top: 1.4em; border-top: 1px solid var(--hair); font-size: 14px; line-height: 1.8; }
+.footnotes ol { margin: 0; padding-left: 1.6em; }
+.footnotes li { margin-bottom: .6em; }
+.fnback { border: 0 !important; text-decoration: none; }
+.nl-post__foot { margin-top: 72px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font-size: 15px; }
+.nl-origin { margin: 0; }
+.nl-origin a { border-bottom: 1px solid currentColor; }

@@ -1,0 +1,37 @@
+# 미간사이 글쓰기 화면(Decap CMS): 사이트 주소 뒤 /admin/ 에서 로그인해 씁니다.
+# 저장하면 content/newsletter/ 에 마크다운 파일이 커밋되고, 곧 사이트가 다시 배포됩니다.
+# 로그인하려면 GitHub 로그인 중계 주소(base_url)가 필요합니다. README '미간사이 글쓰기' 참고.
+backend:
+  name: github
+  repo: miganpress/migan.press
+  branch: main
+  # base_url: https://여기에-로그인-중계-주소
+site_url: https://miganpress.com
+display_url: https://miganpress.com/newsletter/
+locale: ko
+media_folder: static/newsletter
+public_folder: /newsletter
+collections:
+  - name: newsletter
+    label: 미간사이
+    label_singular: 글
+    folder: content/newsletter
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: title
+    summary: "{{date}} · {{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { label: 제목, name: title, widget: string }
+      - { label: 발행일, name: date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { label: 한 줄 소개 (목록과 링크 미리보기에 나와요), name: summary, widget: text, required: false }
+      - { label: 스티비 원문 주소, name: stibee, widget: string, required: false }
+      - { label: 링크 썸네일 이미지, name: image, widget: image, required: false }
+      - { label: 홈페이지에 게재, name: published, widget: boolean, default: false, hint: "켜야 사이트 목록에 나와요. 첫 글이 게재되면 '미간사이' 메뉴가 생겨요." }
+      - label: 본문
+        name: body
+        widget: markdown
+        modes: [raw, rich_text]
+        hint: "각주는 본문에 [^1], 글 끝에 [^1]: 내용 으로 써요. 마크다운(raw) 화면에서 쓰세요."
