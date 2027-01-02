@@ -540,17 +540,18 @@ html { scroll-behavior: smooth; }
 .nl-index > .nl-sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 
 /* 미간사이 첫 화면: 왼쪽 소개·구독, 오른쪽 글 아카이브 (소개 페이지와 같은 좌우 나눔) */
-.nl-index { padding-top: clamp(24px, 5vw, 64px); padding-bottom: var(--section-gap); align-items: start; }
+.nl-index { padding-top: clamp(56px, 8vw, 112px); padding-bottom: var(--section-gap); align-items: start; }
 .nl-index__left { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 32px; }
 .nl-index__left .nl-lead { margin: 0; line-height: 1.8; word-break: keep-all; }
-.nl-lead .ln { display: block; text-wrap: balance; }   /* 시트에서 나눈 줄마다 길이를 고르게 */
+.nl-lead .ln { display: block; text-wrap: balance; }
+.nl-lead .seg { white-space: nowrap; }   /* 시트에서 나눈 줄마다 길이를 고르게 */
 .nl-index__left .nl-sub { margin: 0; padding: 0; border: 0; align-items: flex-end; }
-.nl-index__left .nl-index__right { max-width: 30em; }
+.nl-index__right { max-width: 30em; }
 .nl-index__right .nl-list { margin-top: 0; }
 @media (max-width: 720px) {
   .nl-index { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .nl-index > * { grid-column: 1 !important; }
-  .nl-index__left { text-align: left; align-items: flex-start; }
+  .nl-index__left { text-align: left; align-items: stretch; }
   .nl-index__left .nl-sub { align-items: flex-start; }
 }
 .nl-logo { margin: 0; line-height: 0; }
@@ -567,3 +568,22 @@ html { scroll-behavior: smooth; }
 .nl-sub .stb_form_result.stb_success, .nl-sub .stb_form_result[data-state="success"] { color: var(--ink); }
 .nl-sub .stb_form_modal_text { color: #000; }
 .nl-sub .stb_form_set_submit { display: flex; justify-content: flex-end; border: 0; padding: 0; margin: 0; }   /* 구독하기 버튼은 오른쪽 */
+/* 스티비 서식이 없어도 폼이 단정하게 보이도록 기본 배치를 직접 잡아 둡니다 */
+.nl-sub .stb_form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.nl-sub fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.nl-sub .stb_form_set_label { display: block; margin-bottom: 8px; }
+.nl-sub .stb_form_set_input { display: block; width: 100%; box-sizing: border-box; }
+.nl-sub .stb_form_policy label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: pointer; }
+.nl-sub .stb_form_policy input[type=checkbox] { margin: 0; accent-color: var(--ink); }
+.nl-sub .stb_form_modal.blind { display: none; }
+.nl-sub .stb_form_msg_error:empty, .nl-sub .stb_form_result:empty { display: none; }
+@media (max-width: 720px) {   /* 휴대폰: 소개 페이지처럼 로고와 소개는 가운데, 폼은 왼쪽 */
+  .nl-index { padding-top: 88px; row-gap: 48px; }
+  .nl-index__left { gap: 44px; align-items: stretch; }
+  .nl-logo { text-align: center; }
+  .nl-logo img { width: min(260px, 72%); margin-inline: auto; }
+  .nl-index__left .nl-lead { text-align: center; font-size: 15px; line-height: 1.95; }
+  .nl-index__left .nl-sub { width: 100%; }
+  .nl-index__left .nl-sub, .nl-sub #stb_subscribe { max-width: none; }
+}
+}

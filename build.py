@@ -1067,13 +1067,21 @@ def _nl_date(d):
     return f"{m.group(1)}.{int(m.group(2))}.{int(m.group(3))}." if m else (d or "")
 
 
+def nl_line(line):
+    """소개 한 줄. 줄 안의 '/'는 화면이 좁을 때 줄을 바꿀 수 있는 자리입니다(칸 사이는 붙어 다니고, 넓은 화면에서는 '/' 없이 이어 보입니다)."""
+    parts = [x.strip() for x in line.split("/") if x.strip()]
+    if len(parts) < 2:
+        return e(line.strip())
+    return " ".join(f'<span class="seg">{e(x)}</span>' for x in parts)
+
+
 def page_newsletter(site, posts):
     items = "".join(
         f'<li class="nl-item"><a href="{e(p["stibee"]) if not p["slug"] else "/newsletter/" + e(p["slug"]) + "/"}"{"" if p["slug"] else " target=\"_blank\" rel=\"noopener\""}><time class="nl-date">{e(_nl_date(p["date"]))}</time>'
         f'<span class="nl-title">{e(p["title"])}</span>'
         + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
         for p in posts)
-    intro = ('<p class="nl-lead">' + "".join(f'<span class="ln">{e(l.strip())}</span>' for l in site["newsletter_intro"].split("\n") if l.strip()) + "</p>") if site.get("newsletter_intro") else ""   # 시트에서 줄을 나눈 대로 보여 줍니다
+    intro = ('<p class="nl-lead">' + "".join(f'<span class="ln">{nl_line(l)}</span>' for l in site["newsletter_intro"].split("\n") if l.strip()) + "</p>") if site.get("newsletter_intro") else ""   # 시트에서 줄을 나눈 대로 보여 줍니다
     body = f"""<section class="nl-index split">
 <div class="nl-index__left">
 <h1 class="nl-logo"><img src="/newsletter/migansai-horizontal-red.svg" alt="{e(nl_text(site, "nl_title"))}" width="360" height="49"></h1>
