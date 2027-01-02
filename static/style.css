@@ -497,8 +497,8 @@ html { scroll-behavior: smooth; }
 .buy-m a span { font-size: .8em; margin-left: 2px; }
 
 /* ---------- 미간사이(뉴스레터) ---------- */
-.nl-index, .nl-post { max-width: 40em; margin: 0 auto; padding-block: 64px var(--section-gap); }
-.nl-index h1, .nl-post h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; word-break: keep-all; }
+.nl-post { max-width: 40em; margin: 0 auto; padding-block: 64px var(--section-gap); }
+.nl-post h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; word-break: keep-all; }
 .nl-lead { margin: 16px 0 0; }
 .nl-list { list-style: none; margin: 56px 0 0; padding: 0; display: flex; flex-direction: column; }
 .nl-item a { display: grid; gap: 6px; padding: 24px 0; border-top: 1px solid var(--hair); }
@@ -547,3 +547,18 @@ html { scroll-behavior: smooth; }
 .nl-sub h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; }
 .nl-lead + .nl-sub { margin-top: 48px; padding-top: 0; border-top: 0; }
 .nl-index > .nl-sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* 미간사이 첫 화면: 왼쪽 소개·구독, 오른쪽 글 아카이브 (소개 페이지와 같은 좌우 나눔) */
+.nl-index { padding-top: clamp(24px, 5vw, 64px); padding-bottom: var(--section-gap); align-items: start; }
+.nl-index__left { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 32px; }
+.nl-index__left .nl-lead { margin: 0; max-width: 24em; line-height: 1.8; word-break: keep-all; }
+.nl-index__left .nl-sub { margin: 0; padding: 0; border: 0; align-items: flex-end; }
+.nl-index__left .nl-sub__form { text-align: left; }
+.nl-index__right { max-width: 30em; }
+.nl-index__right .nl-list { margin-top: 0; }
+@media (max-width: 720px) {
+  .nl-index { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .nl-index > * { grid-column: 1 !important; }
+  .nl-index__left { text-align: left; align-items: flex-start; }
+  .nl-index__left .nl-sub { align-items: flex-start; }
+}

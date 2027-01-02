@@ -1082,11 +1082,16 @@ def page_newsletter(site, posts):
         f'<span class="nl-title">{e(p["title"])}</span>'
         + (f'<span class="nl-summary">{e(p["summary"])}</span>' if p["summary"] else "") + "</a></li>"
         for p in posts)
-    body = f"""<section class="nl-index">
-{f'<h1>{e(nl_text(site, "nl_title"))}</h1>' if items else ''}
-{f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get('newsletter_intro') else ''}
+    intro = f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get("newsletter_intro") else ""
+    body = f"""<section class="nl-index split">
+<div class="nl-index__left">
+<h1 class="visually-hidden">{e(nl_text(site, "nl_title"))}</h1>
+{intro}
+{newsletter_subscribe(site)}
+</div>
+<div class="nl-index__right">
 {f'<ul class="nl-list">{items}</ul>' if items else ''}
-{newsletter_subscribe(site, h1=not items)}
+</div>
 </section>"""
     return layout(site, title=nl_text(site, "nl_title"), body=body, current="newsletter", path="/newsletter/",
                   description=site.get("newsletter_intro") or "미간의 뉴스레터 '미간사이' 구독 신청")
