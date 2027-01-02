@@ -536,15 +536,6 @@ html { scroll-behavior: smooth; }
 .nl-pager { display: flex; justify-content: space-between; gap: 16px; width: 100%; font-size: 15px; }
 .nl-pager a { border-bottom: 1px solid currentColor; }
 .nl-sub { margin-top: 96px; padding-top: 40px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.nl-sub h2 { margin: 0; font-size: 20px; }
-.nl-sub__form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 26em; font-size: 15px; }
-.nl-sub__form input[type=email] { font: inherit; padding: 12px 14px; border: 1px solid var(--ink); background: transparent; border-radius: 0; }
-.nl-sub__agree { display: flex; gap: 8px; align-items: flex-start; }
-.nl-sub__privacy { font-size: 13px; line-height: 1.7; }
-.nl-sub__privacy summary { cursor: pointer; }
-.nl-sub__submit { align-self: flex-start; font: inherit; padding: 12px 20px; background: var(--ink); color: var(--paper); border: 0; border-radius: 0; cursor: pointer; }
-.nl-sub .more { border-bottom: 1px solid currentColor; }
-.nl-sub h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.25; font-weight: 700; }
 .nl-lead + .nl-sub { margin-top: 48px; padding-top: 0; border-top: 0; }
 .nl-index > .nl-sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 
@@ -554,8 +545,7 @@ html { scroll-behavior: smooth; }
 .nl-index__left .nl-lead { margin: 0; line-height: 1.8; word-break: keep-all; }
 .nl-lead .ln { display: block; text-wrap: balance; }   /* 시트에서 나눈 줄마다 길이를 고르게 */
 .nl-index__left .nl-sub { margin: 0; padding: 0; border: 0; align-items: flex-end; }
-.nl-index__left .nl-sub__form { text-align: left; }
-.nl-index__right { max-width: 30em; }
+.nl-index__left .nl-index__right { max-width: 30em; }
 .nl-index__right .nl-list { margin-top: 0; }
 @media (max-width: 720px) {
   .nl-index { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
@@ -565,3 +555,14 @@ html { scroll-behavior: smooth; }
 }
 .nl-logo { margin: 0; line-height: 0; }
 .nl-logo img { display: block; width: min(360px, 100%); height: auto; }
+
+/* 스티비 구독 폼(partials/newsletter-subscribe.html)을 미간 모양으로: 스티비 서식 위에 덮어씁니다. id·class는 스티비 것을 그대로 씁니다 */
+.nl-sub #stb_subscribe { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; width: 100%; max-width: 26em; font-family: var(--sans); color: var(--ink); text-align: left; }
+.nl-sub .stb_form_title { display: none !important; }   /* 로고가 제목 역할을 합니다 */
+.nl-sub .stb_form_set_label, .nl-sub .stb_form_policy { font-size: 15px; color: var(--ink); }
+.nl-sub .stb_form_set_input { font: inherit; padding: 12px 14px; border: 1px solid var(--ink) !important; border-radius: 0 !important; background: transparent; color: var(--ink); }
+.nl-sub .stb_form_modal_open_btn { color: var(--ink) !important; text-decoration: underline; font: inherit; padding: 0; background: none; border: 0; cursor: pointer; }
+.nl-sub .stb_form_submit_button { background: var(--ink) !important; color: var(--paper) !important; border: 0 !important; border-radius: 0 !important; font: inherit; padding: 12px 20px; height: auto; cursor: pointer; }
+.nl-sub .stb_form_msg_error, .nl-sub .stb_form_result { color: var(--red); font-size: 14px; }
+.nl-sub .stb_form_result.stb_success, .nl-sub .stb_form_result[data-state="success"] { color: var(--ink); }
+.nl-sub .stb_form_modal_text { color: #000; }

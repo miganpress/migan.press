@@ -38,16 +38,8 @@ SITE_KEYS = {
     "영문 푸터 사업자 정보": "footer_en",
     "대표 이름": "person_name",
     "대표 소개": "person_bio",
-    "미간사이 구독 페이지": "newsletter_page",   # 스티비 구독 페이지 주소
-    "미간사이 구독 폼 주소": "newsletter_form_action",   # 스티비 구독 폼 제출 주소(비우면 입력칸 없이 링크만)
     "미간사이 메뉴 이름": "nl_menu",
     "미간사이 제목": "nl_title",
-    "미간사이 구독 링크 문구": "nl_sub_link",
-    "미간사이 이메일 칸 이름": "nl_email_label",
-    "미간사이 동의 문구": "nl_agree",
-    "미간사이 개인정보 안내 제목": "nl_privacy_title",
-    "미간사이 개인정보 안내": "nl_privacy",
-    "미간사이 신청 버튼": "nl_submit",
     "미간사이 더 최근 레터": "nl_newer",
     "미간사이 이전 레터": "nl_older",
     "미간사이 목록으로": "nl_to_list",
@@ -1097,11 +1089,8 @@ def page_newsletter(site, posts):
 
 
 NL_TEXT = {   # 시트 '사이트 정보' 탭의 '미간사이 …' 행이 비어 있을 때 쓰는 문안
-    "nl_menu": "미간사이", "nl_title": "", "nl_sub_link": "구독하기",
-    "nl_email_label": "이메일 주소", "nl_agree": "(필수) 개인정보 수집 및 이용에 동의합니다.",
-    "nl_privacy_title": "개인정보 수집 및 이용",
-    "nl_privacy": "뉴스레터 발송에 필요한 최소한의 개인정보(이메일 주소)만 수집하며, 다른 용도로 쓰지 않습니다. 구독을 취소하시거나 서비스가 끝나면 바로 삭제합니다.",
-    "nl_submit": "신청하기 →", "nl_newer": "← 더 최근 레터", "nl_older": "이전 레터 →", "nl_to_list": "목록으로", "nl_origin": "스티비에서 보기",
+    "nl_menu": "미간사이", "nl_title": "", "nl_newer": "← 더 최근 레터", "nl_older": "이전 레터 →",
+    "nl_to_list": "목록으로", "nl_origin": "스티비에서 보기",
 }
 
 
@@ -1114,22 +1103,10 @@ def nl_text(site, key):
 
 
 def newsletter_subscribe(site, h1=False):
-    """구독란. 시트 '사이트 정보'의 '미간사이 구독 폼 주소'가 있으면 이메일 입력칸, 없으면 스티비 구독 페이지 링크만."""
-    page = site.get("newsletter_page") or "https://migan.stibee.com/"
-    action = site.get("newsletter_form_action") or ""
-    t = lambda k: e(nl_text(site, k))
-    form = ""
-    if action:
-        form = f"""<form class="nl-sub__form" action="{e(action)}" method="post" target="_blank">
-<label for="nl-email">{t('nl_email_label')}<span aria-hidden="true">*</span></label>
-<input id="nl-email" name="email" type="email" required autocomplete="email">
-<label class="nl-sub__agree"><input type="checkbox" required> {t('nl_agree')}</label>
-<details class="nl-sub__privacy"><summary>{t('nl_privacy_title')}</summary><p>{t('nl_privacy')}</p></details>
-<button type="submit" class="nl-sub__submit">{t('nl_submit')}</button>
-</form>"""
-    return f"""<section class="nl-sub" aria-label="{t('nl_sub_link')}">
-{form}<a class="more" href="{e(page)}" target="_blank" rel="noopener">{t('nl_sub_link')}</a>
-</section>"""
+    """구독란: 스티비 '코드로 설치하기' 구독 폼(partials/newsletter-subscribe.html)을 그대로 넣습니다.
+    폼 문구를 스티비에서 고쳤다면 스티비에서 코드를 다시 복사해 그 파일을 바꿔 주세요(id·class는 바꾸지 않습니다)."""
+    form = (ROOT / "partials" / "newsletter-subscribe.html").read_text(encoding="utf-8")
+    return f'<section class="nl-sub" aria-label="뉴스레터 구독">\n{form}\n</section>'
 
 
 def page_newsletter_post(site, post, newer=None, older=None):
