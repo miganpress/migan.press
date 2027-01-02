@@ -562,3 +562,5 @@ html { scroll-behavior: smooth; }
   .nl-index__left { text-align: left; align-items: flex-start; }
   .nl-index__left .nl-sub { align-items: flex-start; }
 }
+.nl-logo { margin: 0; line-height: 0; }
+.nl-logo img { display: block; width: min(360px, 100%); height: auto; }

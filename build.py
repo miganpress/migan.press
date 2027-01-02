@@ -1085,7 +1085,7 @@ def page_newsletter(site, posts):
     intro = f'<p class="nl-lead">{e(site["newsletter_intro"])}</p>' if site.get("newsletter_intro") else ""
     body = f"""<section class="nl-index split">
 <div class="nl-index__left">
-<h1 class="visually-hidden">{e(nl_text(site, "nl_title"))}</h1>
+<h1 class="nl-logo"><img src="/newsletter/migansai-horizontal-red.svg" alt="{e(nl_text(site, "nl_title"))}" width="360" height="49"></h1>
 {intro}
 {newsletter_subscribe(site)}
 </div>
